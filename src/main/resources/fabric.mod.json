@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "lithiumextraplud",
+  "version": "1.0.0",
+  "name": "Lithium Extra+",
+  "description": "Lithium Extra+ Fabric client mod",
+  "authors": [
+    "Luca"
+  ],
+  "license": "MIT",
+  "icon": "assets/autoxbowcart/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.autoxbowcart.AutoXBowCart"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
