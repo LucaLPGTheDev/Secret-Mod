@@ -46,6 +46,8 @@ public class LithiumExtraPlus implements ClientModInitializer {
 
     private static KeyBinding toggleKey;
     private static KeyBinding oneClickKey;
+    private static KeyBinding manualSelectKey;
+    private static boolean nextManualSelectFlint = false;
 
     private static boolean enabled = false;
     private static long lastAttack = 0;
@@ -68,6 +70,13 @@ public class LithiumExtraPlus implements ClientModInitializer {
                 KeyBinding.Category.MISC
         ));
 
+        manualSelectKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.lithiumextra.manual_select",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_R,
+                KeyBinding.Category.MISC
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Keep the toggle key responsive even when no world is loaded.
             if (toggleKey.wasPressed()) {
@@ -76,6 +85,30 @@ public class LithiumExtraPlus implements ClientModInitializer {
             }
 
             if (client.player == null || client.world == null) return;
+
+            // Manual item selection only: R alternates between a rail and Flint and Steel.
+            // It does not place blocks, interact, or trigger the automated sequence.
+            if (manualSelectKey.wasPressed()) {
+                boolean selected;
+                if (!nextManualSelectFlint) {
+                    selected = swapToItemHotbar(client.player, Items.RAIL)
+                            || swapToItemHotbar(client.player, Items.POWERED_RAIL);
+                    if (selected) {
+                        nextManualSelectFlint = true;
+                        client.player.sendMessage(Text.literal("Selected rail."), true);
+                    } else {
+                        client.player.sendMessage(Text.literal("No rail in hotbar."), true);
+                    }
+                } else {
+                    selected = swapToItemHotbar(client.player, Items.FLINT_AND_STEEL);
+                    if (selected) {
+                        nextManualSelectFlint = false;
+                        client.player.sendMessage(Text.literal("Selected Flint and Steel."), true);
+                    } else {
+                        client.player.sendMessage(Text.literal("No Flint and Steel in hotbar."), true);
+                    }
+                }
+            }
 
             // Rebinding
             if (waitingForKey != null) {
@@ -93,6 +126,8 @@ public class LithiumExtraPlus implements ClientModInitializer {
                             toggleKey.setBoundKey(newKey);
                         } else if (waitingForKey.equals("oneclick")) {
                             oneClickKey.setBoundKey(newKey);
+                        } else if (waitingForKey.equals("manualselect")) {
+                            manualSelectKey.setBoundKey(newKey);
                         }
 
                         waitingForKey = null;
@@ -543,6 +578,14 @@ public class LithiumExtraPlus implements ClientModInitializer {
                     Text.literal("One-Click Key: " + oneClickKey.getBoundKeyLocalizedText().getString()),
                     btn -> {
                         waitingForKey = "oneclick";
+                    }
+            ).dimensions(cx - 100, y, 200, 20).build());
+            y += 25;
+
+            this.addDrawableChild(ButtonWidget.builder(
+                    Text.literal("Manual Select Key: " + manualSelectKey.getBoundKeyLocalizedText().getString()),
+                    btn -> {
+                        waitingForKey = "manualselect";
                     }
             ).dimensions(cx - 100, y, 200, 20).build());
             y += 35;
