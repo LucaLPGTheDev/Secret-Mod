@@ -1,11 +1,12 @@
 
-name: Build Fabric Mod
+name: LithiumExtraPlus Build
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - rename/lithiumextraplus
 
 permissions:
   contents: read
@@ -35,5 +36,5 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Fabric-Mod-1.21.11
+          name: LithiumExtraPlus
           path: build/libs/*.jar
