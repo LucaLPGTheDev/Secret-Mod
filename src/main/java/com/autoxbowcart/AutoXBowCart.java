@@ -20,7 +20,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -72,11 +71,10 @@ public class AutoXBowCart implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
 
-            // Смена биндов
+            // Rebinding
             if (waitingForKey != null) {
                 if (GLFW.glfwGetKey(client.getWindow().getHandle(), GLFW.GLFW_KEY_ESCAPE) == GLFW.GLFW_PRESS) {
                     waitingForKey = null;
-                    client.player.sendMessage(Text.literal("§cRebinding cancelled"), false);
                     MC.execute(() -> MC.setScreen(new AXCSettingsScreen()));
                     return;
                 }
@@ -92,7 +90,6 @@ public class AutoXBowCart implements ClientModInitializer {
                         }
 
                         waitingForKey = null;
-                        client.player.sendMessage(Text.literal("§aKey bound successfully"), false);
                         MC.execute(() -> MC.setScreen(new AXCSettingsScreen()));
                         break;
                     }
@@ -101,15 +98,9 @@ public class AutoXBowCart implements ClientModInitializer {
 
             // One-Click
             if (oneClickKey.wasPressed()) {
-                if (!ONE_CLICK_MODE) {
-                    sendMsg(client.player, "§cOne-Click Mode is OFF");
-                } else {
+                if (ONE_CLICK_MODE) {
                     BlockPos targetBlock = getBlockFromCrosshair(client.player);
-                    if (targetBlock == null) {
-                        sendMsg(client.player, "§cNo block in crosshair");
-                    } else if (!isValidTarget(client.player, targetBlock)) {
-                        sendMsg(client.player, "§cToo far or invalid block (max 5 blocks)");
-                    } else {
+                    if (targetBlock != null && isValidTarget(client.player, targetBlock)) {
                         ClientPlayerEntity p = client.player;
                         ClientWorld w = client.world;
                         new Thread(() -> executeSequence(p, w, targetBlock)).start();
@@ -121,7 +112,6 @@ public class AutoXBowCart implements ClientModInitializer {
             if (toggleKey.wasPressed()) {
                 enabled = !enabled;
                 failCount = 0;
-                sendMsg(client.player, enabled ? "§aENABLED" : "§cDISABLED");
             }
 
             // Auto mode
@@ -132,7 +122,6 @@ public class AutoXBowCart implements ClientModInitializer {
 
             if (failCount >= MAX_FAILS) {
                 enabled = false;
-                sendMsg(client.player, "§4Auto-disabled: " + MAX_FAILS + " failures");
                 return;
             }
 
@@ -163,14 +152,12 @@ public class AutoXBowCart implements ClientModInitializer {
                             .executes(ctx -> {
                                 enabled = !enabled;
                                 failCount = 0;
-                                sendMsg(MC.player, enabled ? "§aENABLED" : "§cDISABLED");
                                 return 1;
                             })
                     )
                     .then(ClientCommandManager.literal("reset")
                             .executes(ctx -> {
                                 resetAllSettings();
-                                sendMsg(MC.player, "§eSettings reset");
                                 return 1;
                             })
                     )
@@ -180,7 +167,6 @@ public class AutoXBowCart implements ClientModInitializer {
                                             .executes(ctx -> {
                                                 String name = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name");
                                                 FRIENDS.add(name.toLowerCase());
-                                                sendMsg(MC.player, "§aFriend added: " + name);
                                                 return 1;
                                             })
                                     )
@@ -190,18 +176,13 @@ public class AutoXBowCart implements ClientModInitializer {
                                             .executes(ctx -> {
                                                 String name = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name");
                                                 FRIENDS.remove(name.toLowerCase());
-                                                sendMsg(MC.player, "§cFriend removed: " + name);
                                                 return 1;
                                             })
                                     )
                             )
                             .then(ClientCommandManager.literal("list")
                                     .executes(ctx -> {
-                                        if (FRIENDS.isEmpty()) {
-                                            sendMsg(MC.player, "§7No friends");
-                                        } else {
-                                            sendMsg(MC.player, "§aFriends: " + String.join(", ", FRIENDS));
-                                        }
+                                        // silent
                                         return 1;
                                     })
                             )
@@ -209,61 +190,39 @@ public class AutoXBowCart implements ClientModInitializer {
             );
         });
     }
-    /**
-     * Проверка валидности цели для One-Click:
-     * расстояние до 3 блоков, под блоком твёрдая опора, сам блок воздушный.
-     */
-    private boolean isValidTarget(ClientPlayerEntity p, BlockPos targetBlock) {
-        if (MC.world == null) {
-            sendMsg(p, "§cWorld is null");
-            return false;
-        }
 
-        // Дистанция до 3 блоков
+    private boolean isValidTarget(ClientPlayerEntity p, BlockPos targetBlock) {
+        if (MC.world == null) return false;
+
         Vec3d playerPos = Vec3d.ofCenter(p.getBlockPos());
         Vec3d targetPos = Vec3d.ofCenter(targetBlock);
         double dist = playerPos.distanceTo(targetPos);
 
-        if (dist > 5.0) {
-            sendMsg(p, "§cToo far: " + String.format("%.1f", dist) + " blocks (max 5.0)");
-            return false;
-        }
+        if (dist > 5.0) return false;
 
-        // Под блоком твёрдая опора
         BlockPos below = targetBlock.down();
-        if (!MC.world.getBlockState(below).isSolidBlock(MC.world, below)) {
-            sendMsg(p, "§cNo solid block below target");
-            return false;
-        }
+        if (!MC.world.getBlockState(below).isSolidBlock(MC.world, below)) return false;
 
-        // Сам блок воздушный
-        if (!MC.world.getBlockState(targetBlock).isAir()) {
-            sendMsg(p, "§cTarget block is not air");
-            return false;
-        }
+        if (!MC.world.getBlockState(targetBlock).isAir()) return false;
 
         return true;
     }
 
-    /**
-     * Основная последовательность X-Bow Cart.
-     * Выполняется в отдельном потоке, без задержек.
-     */
     private void executeSequence(ClientPlayerEntity p, ClientWorld w, BlockPos railPos) {
         if (p == null || w == null || railPos == null) return;
 
         try {
             int crossbowSlot = findChargedCrossbow(p);
-            if (crossbowSlot == -1) { sendMsg(p, "No charged crossbow"); return; }
-            if (!hasRail(p)) { sendMsg(p, "No rails"); return; }
-            if (!hasItem(p, Items.TNT_MINECART)) { sendMsg(p, "No TNT minecart"); return; }
-            if (!hasItem(p, Items.FLINT_AND_STEEL)) { sendMsg(p, "No flint and steel"); return; }
-            if (SAFE_MODE && !hasItem(p, Items.OAK_SLAB)) { sendMsg(p, "No oak slab"); return; }
+            if (crossbowSlot == -1) return;
+            if (!hasRail(p)) return;
+            if (!hasItem(p, Items.TNT_MINECART)) return;
+            if (!hasItem(p, Items.FLINT_AND_STEEL)) return;
+            if (SAFE_MODE && !hasItem(p, Items.OAK_SLAB)) return;
 
             BlockPos firePos = calcFirePos(p, railPos);
-            if (firePos == null) { sendMsg(p, "No space for fire"); return; }
+            if (firePos == null) return;
 
-            // 1. Рельсы
+            // 1. Rail
             MC.execute(() -> {
                 swapToItemHotbar(p, Items.RAIL);
                 if (!hasItem(p, Items.RAIL)) swapToItemHotbar(p, Items.POWERED_RAIL);
@@ -271,14 +230,14 @@ public class AutoXBowCart implements ClientModInitializer {
                 clickOnBlockBelow(p, railPos);
             });
 
-            // 2. Вагонетка
+            // 2. Minecart
             MC.execute(() -> {
                 swapToItemHotbar(p, Items.TNT_MINECART);
                 rotateAndSendPacket(p, railPos);
                 clickOnBlock(p, railPos);
             });
 
-            // 3. Огонь
+            // 3. Fire
             MC.execute(() -> {
                 swapToItemHotbar(p, Items.FLINT_AND_STEEL);
                 rotateAndSendPacket(p, firePos);
@@ -297,7 +256,7 @@ public class AutoXBowCart implements ClientModInitializer {
                 }
             }
 
-            // 5. Выстрел
+            // 5. Shoot
             MC.execute(() -> {
                 p.getInventory().setSelectedSlot(crossbowSlot);
                 if (MC.getNetworkHandler() != null) {
@@ -321,11 +280,9 @@ public class AutoXBowCart implements ClientModInitializer {
 
             lastAttack = System.currentTimeMillis();
             failCount = 0;
-            if (DEBUG_MODE) sendMsg(p, "BOOM!");
         } catch (Exception e) {
             failCount++;
             lastAttack = System.currentTimeMillis();
-            if (DEBUG_MODE) sendMsg(p, "Error: " + e.getMessage());
         }
     }
 
@@ -489,15 +446,6 @@ public class AutoXBowCart implements ClientModInitializer {
         try { Thread.sleep(ms); } catch (InterruptedException ignored) {}
     }
 
-    private void sendMsg(ClientPlayerEntity p, String msg) {
-        if (p != null) {
-            MutableText text = Text.literal("[AXC] ");
-            text.styled(s -> s.withColor(0xFFAA00));
-            text.append(Text.literal(msg));
-            p.sendMessage(text, false);
-        }
-    }
-
     private static void resetAllSettings() {
         RANGE = 5.0;
         BASE_DELAY_MS = 150;
@@ -579,7 +527,6 @@ public class AutoXBowCart implements ClientModInitializer {
                     Text.literal("Toggle Key: " + toggleKey.getBoundKeyLocalizedText().getString()),
                     btn -> {
                         waitingForKey = "toggle";
-                        if (MC.player != null) MC.player.sendMessage(Text.literal("§ePress new key..."), false);
                     }
             ).dimensions(cx - 100, y, 200, 20).build());
             y += 25;
@@ -588,7 +535,6 @@ public class AutoXBowCart implements ClientModInitializer {
                     Text.literal("One-Click Key: " + oneClickKey.getBoundKeyLocalizedText().getString()),
                     btn -> {
                         waitingForKey = "oneclick";
-                        if (MC.player != null) MC.player.sendMessage(Text.literal("§ePress new key..."), false);
                     }
             ).dimensions(cx - 100, y, 200, 20).build());
             y += 35;
