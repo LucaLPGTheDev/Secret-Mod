@@ -69,6 +69,12 @@ public class LithiumExtraPlus implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Keep the toggle key responsive even when no world is loaded.
+            if (toggleKey.wasPressed()) {
+                enabled = !enabled;
+                failCount = 0;
+            }
+
             if (client.player == null || client.world == null) return;
 
             // Rebinding
@@ -106,12 +112,6 @@ public class LithiumExtraPlus implements ClientModInitializer {
                         new Thread(() -> executeSequence(p, w, targetBlock)).start();
                     }
                 }
-            }
-
-            // Auto toggle
-            if (toggleKey.wasPressed()) {
-                enabled = !enabled;
-                failCount = 0;
             }
 
             // Auto mode
@@ -188,6 +188,10 @@ public class LithiumExtraPlus implements ClientModInitializer {
                             )
                     )
             );
+
+            // Backwards-compatible command alias for existing /axc usage.
+            dispatcher.register(ClientCommandManager.literal("axc")
+                    .redirect(dispatcher.getRoot().getChild("lithiumextra")));
         });
     }
 
