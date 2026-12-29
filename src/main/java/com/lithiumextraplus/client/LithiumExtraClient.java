@@ -1,10 +1,10 @@
-package com.autoxbowcart.client;
+package com.lithiumextraplus.client;
 
 import net.fabricmc.api.ClientModInitializer;
 
 public class LithiumExtraClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        System.out.println("[Lithium Extra+] Client initialized!");
+        System.out.println("[LithiumExtraPlus] Client initialized!");
     }
 }

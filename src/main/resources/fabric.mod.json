@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "id": "lithiumextraplud",
+  "id": "lithiumextra",
   "version": "1.0.0",
-  "name": "Lithium Extra+",
-  "description": "Lithium Extra+ Fabric client mod",
+  "name": "LithiumExtraPlus",
+  "description": "LithiumExtraPlus Fabric client mod",
   "authors": [
     "Luca"
   ],
   "license": "MIT",
-  "icon": "assets/autoxbowcart/icon.png",
+  "icon": "assets/lithiumextra/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.autoxbowcart.AutoXBowCart"
+      "com.lithiumextraplus.LithiumExtraPlus"
     ]
   },
   "depends": {

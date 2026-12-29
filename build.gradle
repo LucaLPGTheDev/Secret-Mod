@@ -4,7 +4,7 @@ plugins {
 }
 
 base {
-    archivesName = "Lithium Extra+"
+    archivesName = "LithiumExtraPlus"
 }
 
 version = project.mod_version

@@ -1,4 +1,4 @@
-package com.autoxbowcart;
+package com.lithiumextraplus;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
@@ -31,7 +31,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.HashSet;
 import java.util.Set;
 
-public class AutoXBowCart implements ClientModInitializer {
+public class LithiumExtraPlus implements ClientModInitializer {
 
     private static final MinecraftClient MC = MinecraftClient.getInstance();
     private static final Set<String> FRIENDS = new HashSet<>();
@@ -55,14 +55,14 @@ public class AutoXBowCart implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.autoxbowcart.toggle",
+                "key.lithiumextra.toggle",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_V,
                 KeyBinding.Category.MISC
         ));
 
         oneClickKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.autoxbowcart.oneclick",
+                "key.lithiumextra.oneclick",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_B,
                 KeyBinding.Category.MISC
@@ -75,7 +75,7 @@ public class AutoXBowCart implements ClientModInitializer {
             if (waitingForKey != null) {
                 if (GLFW.glfwGetKey(client.getWindow().getHandle(), GLFW.GLFW_KEY_ESCAPE) == GLFW.GLFW_PRESS) {
                     waitingForKey = null;
-                    MC.execute(() -> MC.setScreen(new AXCSettingsScreen()));
+                    MC.execute(() -> MC.setScreen(new LithiumExtraSettingsScreen()));
                     return;
                 }
 
@@ -90,7 +90,7 @@ public class AutoXBowCart implements ClientModInitializer {
                         }
 
                         waitingForKey = null;
-                        MC.execute(() -> MC.setScreen(new AXCSettingsScreen()));
+                        MC.execute(() -> MC.setScreen(new LithiumExtraSettingsScreen()));
                         break;
                     }
                 }
@@ -141,10 +141,10 @@ public class AutoXBowCart implements ClientModInitializer {
 
     private void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommandManager.literal("axc")
+            dispatcher.register(ClientCommandManager.literal("lithiumextra")
                     .then(ClientCommandManager.literal("settings")
                             .executes(ctx -> {
-                                MC.execute(() -> MC.setScreen(new AXCSettingsScreen()));
+                                MC.execute(() -> MC.setScreen(new LithiumExtraSettingsScreen()));
                                 return 1;
                             })
                     )
@@ -456,9 +456,9 @@ public class AutoXBowCart implements ClientModInitializer {
         SAFE_MODE = false;
     }
 
-    public static class AXCSettingsScreen extends Screen {
-        public AXCSettingsScreen() {
-            super(Text.literal("AutoXBowCart Settings"));
+    public static class LithiumExtraSettingsScreen extends Screen {
+        public LithiumExtraSettingsScreen() {
+            super(Text.literal("LithiumExtraPlus Settings"));
         }
 
         @Override
@@ -552,7 +552,7 @@ public class AutoXBowCart implements ClientModInitializer {
                     Text.literal("§cReset Settings"),
                     btn -> {
                         resetAllSettings();
-                        MC.setScreen(new AXCSettingsScreen());
+                        MC.setScreen(new LithiumExtraSettingsScreen());
                     }
             ).dimensions(cx - 100, y, 95, 20).build());
 

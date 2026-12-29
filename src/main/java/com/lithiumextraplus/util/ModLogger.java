@@ -1,11 +1,11 @@
-package com.autoxbowcart.util;
+package com.lithiumextraplus.util;
 
 import java.util.logging.Logger;
 
 public final class ModLogger {
 
     private static final Logger LOGGER =
-            Logger.getLogger("Auto Cart XBow");
+            Logger.getLogger("LithiumExtraPlus");
 
     private ModLogger() {
     }

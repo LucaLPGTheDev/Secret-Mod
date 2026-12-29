@@ -1,4 +1,4 @@
-package com.autoxbowcart.client;
+package com.lithiumextraplus.client;
 
 import java.util.Collections;
 import java.util.HashSet;

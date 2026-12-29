@@ -1,4 +1,4 @@
-package com.autoxbowcart.config;
+package com.lithiumextraplus.config;
 
 public final class ModConfig {
 

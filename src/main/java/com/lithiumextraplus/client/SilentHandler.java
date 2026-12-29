@@ -1,4 +1,4 @@
-package com.autoxbowcart.client;
+package com.lithiumextraplus.client;
 
 import net.minecraft.client.MinecraftClient;
 

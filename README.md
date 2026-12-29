@@ -1,4 +1,4 @@
-# AutoXBowCart
+# LithiumExtraPlus
 
 ## Setup
 
