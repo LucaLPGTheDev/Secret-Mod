@@ -4,7 +4,7 @@ plugins {
 }
 
 base {
-    archivesName = "autoxbowcart"
+    archivesName = "Lithium Extra+"
 }
 
 version = project.mod_version
