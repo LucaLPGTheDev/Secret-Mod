@@ -37,7 +37,7 @@ public class LithiumExtraPlus implements ClientModInitializer {
     private static final Set<String> FRIENDS = new HashSet<>();
 
     private static double RANGE = 5.0;
-    private static long BASE_DELAY_MS = 150;
+    private static long BASE_DELAY_MS = 300;
     private static float SPEED_MULTIPLIER = 1.0f;
     private static int MAX_FAILS = 5;
     private static boolean DEBUG_MODE = false;
@@ -233,6 +233,8 @@ public class LithiumExtraPlus implements ClientModInitializer {
                 rotateAndSendPacket(p, railPos);
                 clickOnBlockBelow(p, railPos);
             });
+            // Keep the selected rail visible in hand before switching to the minecart.
+            sleep(300);
 
             // 2. Minecart
             MC.execute(() -> {
@@ -240,6 +242,8 @@ public class LithiumExtraPlus implements ClientModInitializer {
                 rotateAndSendPacket(p, railPos);
                 clickOnBlock(p, railPos);
             });
+            // Keep the minecart visibly selected before continuing.
+            sleep(300);
 
             // 3. Fire
             MC.execute(() -> {
@@ -452,7 +456,7 @@ public class LithiumExtraPlus implements ClientModInitializer {
 
     private static void resetAllSettings() {
         RANGE = 5.0;
-        BASE_DELAY_MS = 150;
+        BASE_DELAY_MS = 300;
         SPEED_MULTIPLIER = 1.0f;
         MAX_FAILS = 5;
         DEBUG_MODE = false;
